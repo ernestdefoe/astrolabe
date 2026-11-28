@@ -67,8 +67,11 @@ class Formatter
         }
 
         $system = $this->systemFor($reader);
+        // ICU refuses some forum languages (e.g. "kmr"): PHP 8.4+ throws, 8.3 returns null from
+        // create() (the constructor would leave an unusable object). Either way the date still goes
+        // out, in Gregorian.
         try {
-            $formatter = new IntlDateFormatter(
+            $formatter = IntlDateFormatter::create(
                 $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
                 $dateStyle,
                 $timeStyle,
@@ -76,7 +79,9 @@ class Formatter
                 $system['calendar'] === 'gregory' ? IntlDateFormatter::GREGORIAN : IntlDateFormatter::TRADITIONAL,
             );
         } catch (ValueError|IntlException) {
-            // ICU refuses some forum languages (e.g. "kmr"): the date still goes out, in Gregorian.
+            $formatter = null;
+        }
+        if ($formatter === null) {
             return $gregorian;
         }
         $formatted = $formatter->format($date);
@@ -91,10 +96,13 @@ class Formatter
             return (string) $number;
         }
 
+        // As in date(): a refused language throws (PHP 8.4+) or gives null (8.3); Western digits then.
         try {
-            $formatter = new NumberFormatter($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
+            $formatter = NumberFormatter::create($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
         } catch (ValueError|IntlException) {
-            // ICU refuses some forum languages (e.g. "kmr"): the number still goes out, in Western digits.
+            $formatter = null;
+        }
+        if ($formatter === null) {
             return (string) $number;
         }
         $formatted = $formatter->format($number);
