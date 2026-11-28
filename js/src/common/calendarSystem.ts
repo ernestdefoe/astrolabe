@@ -57,7 +57,8 @@ export function usable(locale: string | undefined, wanted: Partial<CalendarSyste
       calendar: resolved.calendar === calendar ? calendar : 'gregory',
       numerals: resolved.numberingSystem === numerals ? numerals : 'latn',
     };
-  } catch (e) {
+  } catch {
+    // An invalid locale tag (RangeError): Gregorian with Latin digits, like any engine without them.
     return GREGORIAN;
   }
 }

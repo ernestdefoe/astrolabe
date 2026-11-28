@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { installIntl } from '../src/common/intl.ts';
+import { installIntl } from '../src/common/hooks.ts';
 import { leftToPage, activeLocales } from '../src/common/intlRule.ts';
 
 const day = new Date(2026, 10, 28, 12);

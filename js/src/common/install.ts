@@ -5,10 +5,10 @@ import { digitizer } from './digits';
 import type { Digitize } from './digits';
 import { astrolabePlugin } from './dayjsPlugin';
 import { calendarDayOf } from './calendarDay';
-import { installIntl } from './intl';
+import { installIntl, installNormalize } from './hooks';
 import { activeLocales } from './intlRule';
-import { installNormalize } from './normalize';
-import type { VnodeFactory } from './normalize';
+
+import type { VnodeFactory } from './hooks';
 import { resolveActive } from './system';
 import DateField from './components/DateField';
 
@@ -20,10 +20,11 @@ export const number = (n: number | string): string => (digits ? digits(String(n)
 /**
  * Wires the forum's calendar and numerals into the page, once, after the forum and the signed-in
  * member are loaded and before anything is drawn (initializers run too early: app.forum isn't there
- * yet). On a Gregorian forum with Latin digits nothing at all is installed.
+ * yet). On a Gregorian forum with Latin digits nothing is installed, except, when a second
+ * calendar is chosen, the translator override that adds it to date tooltips.
  *
  * Why shared doors are wrapped rather than each extension patched, and how a wrapper stays safe:
- * patch.ts. dayjs gets an ordinary plugin (dayjs.extend), the translator an `override`.
+ * hooks.ts. dayjs gets an ordinary plugin (dayjs.extend), the translator an `override`.
  */
 export default function install() {
   app.beforeMount(() => {

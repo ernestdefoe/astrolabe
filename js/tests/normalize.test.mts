@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { installNormalize } from '../src/common/normalize.ts';
+import { installNormalize } from '../src/common/hooks.ts';
 import { digitizer } from '../src/common/digits.ts';
 
 const require = createRequire(import.meta.url);

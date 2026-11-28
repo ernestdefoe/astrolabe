@@ -27,7 +27,7 @@ export function parseDay(value: unknown): Date | null {
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /**
- * What sits beside a date input that Astrolabe took over (normalize.ts): a button showing the date
+ * What sits beside a date input that Astrolabe took over (hooks.ts, installNormalize): a button showing the date
  * in the forum's calendar that opens a month grid of that calendar (PickerDialog), and a time field
  * for date-and-time inputs. (The grid is not a lazy chunk: webpack's chunk loader alone is bigger than
  * it, measured 6.0 KB gzipped inline against 6.3 KB + 1.6 KB split.)
