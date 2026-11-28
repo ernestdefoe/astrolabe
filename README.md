@@ -2,6 +2,8 @@
 
 Show your whole Flarum forum in another calendar and in native digits.
 
+![The discussion list in the Persian calendar with Persian digits](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/index.png)
+
 Pick a calendar and a set of digits in the admin, and every date on the forum follows: relative times ("۳ روز پیش"), post and discussion dates, tooltips, profile join dates, notification times, the post scrubber, and the dates other extensions show. Counts and other interface numbers use the chosen digits too. What members write never changes: posts, titles, names and code keep their own digits. Dates are still stored as Gregorian/UTC, so nothing else about the forum changes.
 
 **Calendars:** Gregorian, Persian (Solar Hijri / Jalali), Islamic (Hijri, Umm al-Qura), Hebrew, Japanese (imperial eras), Buddhist (Thai solar).
@@ -10,11 +12,17 @@ Pick a calendar and a set of digits in the admin, and every date on the forum fo
 ## Features
 
 - **Forum-wide, core and extensions.** Astrolabe hooks the date and number formatting that core and extensions already use, so most extensions are covered without changes.
+![A post's date in the Persian calendar, with the Gregorian date beside it; the post itself keeps its own digits](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/discussion.png)
+
 - **Date pickers in your calendar.** A browser's own date picker only knows the Gregorian calendar. Astrolabe replaces every date and date-and-time field on the forum with a month grid in the chosen calendar, with keyboard support (arrows, Page Up/Down by month, Home/End, Enter, Escape) and screen-reader labels. The value it saves is the same Gregorian date the field always saved.
+![The date picker in another extension's form](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/picker.png)
+
 - **A second calendar.** Optionally shows the date in a second calendar in every date's tooltip, e.g. "۷ آذر ۱۴۰۵ (November 28, 2026)".
 - **Members choose their own.** When allowed, each member can pick their own calendar and digits under Settings, "Dates and numbers", or keep the forum's.
 - **Quiet fallback.** If a visitor's browser can't show the calendar or digits, they see Gregorian dates or Western digits instead, never a mix.
 - **Nothing to pay on a Gregorian forum.** With the Gregorian calendar and Western digits, Astrolabe installs nothing on the page.
+
+![Astrolabe's settings](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/admin.png)
 
 ## Installation
 
