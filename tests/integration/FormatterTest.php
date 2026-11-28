@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ErnestDefoe\Astrolabe\Tests\integration;
+
+use Carbon\Carbon;
+use ErnestDefoe\Astrolabe\Formatter;
+use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use Flarum\Testing\integration\TestCase;
+use Flarum\User\User;
+use PHPUnit\Framework\Attributes\Test;
+
+class FormatterTest extends TestCase
+{
+    use RetrievesAuthorizedUsers;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->extension('ernestdefoe-astrolabe');
+        $this->prepareDatabase([User::class => [$this->normalUser()]]);
+        $this->setting('ernestdefoe-astrolabe.calendar', 'persian');
+        $this->setting('ernestdefoe-astrolabe.numerals', 'arabext');
+    }
+
+    private function formatter(): Formatter
+    {
+        return $this->app()->getContainer()->make(Formatter::class);
+    }
+
+    #[Test]
+    public function server_dates_follow_the_forum(): void
+    {
+        $date = Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC');
+        $formatter = $this->formatter();
+
+        // 28 November 2026 is 7 Azar 1405.
+        $this->assertStringContainsString('۱۴۰۵', $formatter->date($date));
+        $this->assertStringContainsString('۷', $formatter->date($date));
+        $this->assertSame('۱۲۳٬۴۵۶', $formatter->number(123456));
+    }
+
+    #[Test]
+    public function a_members_own_choice_wins_when_members_may_choose(): void
+    {
+        $formatter = $this->formatter();
+        $member = User::query()->findOrFail(2);
+        $member->setPreference('astrolabeCalendar', 'gregory');
+        $member->setPreference('astrolabeNumerals', 'latn');
+
+        $this->assertSame(['calendar' => 'gregory', 'numerals' => 'latn'], $formatter->system($member));
+        $this->assertStringContainsString('2026', $formatter->date(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC'), $member));
+    }
+}

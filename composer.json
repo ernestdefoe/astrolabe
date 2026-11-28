@@ -1,0 +1,80 @@
+{
+    "name": "ernestdefoe/astrolabe",
+    "description": "Astrolabe: show the whole forum in another calendar and in native numerals. Persian (Jalali), Hijri, Hebrew, Japanese or Buddhist dates and Persian, Arabic, Bengali or Devanagari digits on every date, relative time, count and date picker, for core and every extension, with user posts left untouched. Dates stay stored as Gregorian/UTC.",
+    "keywords": [
+        "flarum",
+        "flarum-extension",
+        "calendar",
+        "jalali",
+        "persian",
+        "hijri",
+        "numerals",
+        "i18n"
+    ],
+    "type": "flarum-extension",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Ernest Defoe",
+            "email": "ernestdefoe@gmail.com"
+        }
+    ],
+    "support": {
+        "forum": "https://ernestdefoe.online/t/extension-support"
+    },
+    "require": {
+        "php": "^8.3",
+        "flarum/core": "^2.0"
+    },
+    "suggest": {
+        "ext-intl": "Dates formatted on the server (emails, posts other extensions write) in the forum's calendar"
+    },
+    "autoload": {
+        "psr-4": {
+            "ErnestDefoe\\Astrolabe\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ErnestDefoe\\Astrolabe\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Astrolabe",
+            "category": "feature",
+            "icon": {
+                "name": "fas fa-compass",
+                "backgroundColor": "#1f4e5f",
+                "color": "#f3e2b3"
+            },
+            "optional-dependencies": [
+                "mabioca/jalali-calendar"
+            ]
+        }
+    },
+    "require-dev": {
+        "flarum/phpstan": "^2.0",
+        "flarum/testing": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0"
+    },
+    "scripts": {
+        "test": [
+            "@test:integration"
+        ],
+        "test:integration": "phpunit -c tests/phpunit.integration.xml",
+        "test:setup": "@php tests/integration/setup.php",
+        "analyse:phpstan": "phpstan analyse"
+    },
+    "scripts-descriptions": {
+        "test": "Runs all tests.",
+        "test:integration": "Runs the integration tests.",
+        "test:setup": "Sets up a database for the integration tests. Run it once.",
+        "analyse:phpstan": "Runs static analysis."
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "beta",
+    "prefer-stable": true
+}
