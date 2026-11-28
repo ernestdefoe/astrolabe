@@ -21,6 +21,9 @@ export const number = (n: number | string): string => (digits ? digits(String(n)
  * Wires the forum's calendar and numerals into the page, once, after the forum and the signed-in
  * member are loaded and before anything is drawn (initializers run too early: app.forum isn't there
  * yet). On a Gregorian forum with Latin digits nothing at all is installed.
+ *
+ * Why shared doors are wrapped rather than each extension patched, and how a wrapper stays safe:
+ * patch.ts. dayjs gets an ordinary plugin (dayjs.extend), the translator an `override`.
  */
 export default function install() {
   app.beforeMount(() => {

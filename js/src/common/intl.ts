@@ -1,4 +1,6 @@
 import { leftToPage } from './intlRule';
+import { patch, restoreAll } from './patch';
+import type { Restore } from './patch';
 
 /**
  * Gives the forum's calendar and numerals to every date and number formatter that left the choice
@@ -10,7 +12,6 @@ import { leftToPage } from './intlRule';
  * reads parts is nearly always building a key or doing date maths, not a label.
  *
  * Everything stays an ordinary Intl object (`instanceof`, `supportedLocalesOf`, `resolvedOptions`).
- * `uninstall()` puts the originals back.
  */
 
 export interface Inject {
@@ -24,58 +25,64 @@ type Host = {
   Number: NumberConstructor;
 };
 
+type ToLocale = (this: unknown, locales?: unknown, options?: unknown) => string;
+
 const with_ = (options: unknown, add: Inject) => ({ ...(options && typeof options === 'object' ? options : {}), ...add });
 
-export function installIntl(host: Host, dates: Inject, numbers: Inject, active: readonly string[]): () => void {
-  const NativeDateTimeFormat = host.Intl.DateTimeFormat;
-  const NativeNumberFormat = host.Intl.NumberFormat;
-  const dateProto = host.Date.prototype as unknown as Record<string, (this: unknown, ...a: unknown[]) => string>;
-  const numberProto = host.Number.prototype as unknown as Record<string, (this: unknown, ...a: unknown[]) => string>;
-  const originals: [Record<string, unknown>, string, unknown][] = [];
-  const replace = (target: Record<string, unknown>, key: string, value: unknown) => {
-    originals.push([target, key, target[key]]);
-    target[key] = value;
+/** A constructor that builds the native one, still an `instanceof` it. */
+function sameShape<C extends Function>(native: C, make: (locales?: unknown, options?: unknown) => unknown): C {
+  const wrapped = function (locales?: unknown, options?: unknown) {
+    return make(locales, options);
+  } as unknown as C;
+  Object.defineProperty(wrapped, 'prototype', { value: native.prototype });
+  (wrapped as any).supportedLocalesOf = (native as any).supportedLocalesOf;
+
+  return wrapped;
+}
+
+/** A toLocale*String that adds `inject` when the page left the choice to the forum. */
+const toLocale = (inject: Inject, active: readonly string[]) => (original: ToLocale) =>
+  function (this: unknown, locales?: unknown, options?: unknown) {
+    return original.call(this, locales, leftToPage(locales, options, active) ? with_(options, inject) : options);
   };
 
-  if (dates.calendar || dates.numberingSystem) {
-    const DateTimeFormat = function (locales?: unknown, options?: unknown) {
-      if (!leftToPage(locales, options, active)) return new NativeDateTimeFormat(locales as any, options as any);
+export function installDateIntl(host: Host, dates: Inject, active: readonly string[]): Restore {
+  const intl = patch(host.Intl, 'DateTimeFormat', (Native: typeof Intl.DateTimeFormat) =>
+    sameShape(Native, (locales, options) => {
+      if (!leftToPage(locales, options, active)) return new Native(locales as any, options as any);
 
-      const formatter = new NativeDateTimeFormat(locales as any, with_(options, dates) as any);
+      const formatter = new Native(locales as any, with_(options, dates) as any);
       let plain: Intl.DateTimeFormat | null = null;
       Object.defineProperty(formatter, 'formatToParts', {
-        value: (date?: Date | number) => (plain || (plain = new NativeDateTimeFormat(locales as any, options as any))).formatToParts(date),
+        value: (date?: Date | number) => (plain || (plain = new Native(locales as any, options as any))).formatToParts(date),
       });
 
       return formatter;
-    } as unknown as typeof Intl.DateTimeFormat;
-    Object.defineProperty(DateTimeFormat, 'prototype', { value: NativeDateTimeFormat.prototype });
-    (DateTimeFormat as any).supportedLocalesOf = NativeDateTimeFormat.supportedLocalesOf;
-    replace(host.Intl as any, 'DateTimeFormat', DateTimeFormat);
+    })
+  );
 
-    for (const name of ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString']) {
-      const original = dateProto[name];
-      replace(dateProto, name, function (this: Date, locales?: unknown, options?: unknown) {
-        return leftToPage(locales, options, active) ? original.call(this, locales, with_(options, dates)) : original.call(this, locales, options);
-      });
-    }
-  }
+  const methods = ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].map((name) =>
+    patch(host.Date.prototype, name, toLocale(dates, active))
+  );
 
-  if (numbers.numberingSystem) {
-    const NumberFormat = function (locales?: unknown, options?: unknown) {
-      return new NativeNumberFormat(locales as any, (leftToPage(locales, options, active) ? with_(options, numbers) : options) as any);
-    } as unknown as typeof Intl.NumberFormat;
-    Object.defineProperty(NumberFormat, 'prototype', { value: NativeNumberFormat.prototype });
-    (NumberFormat as any).supportedLocalesOf = NativeNumberFormat.supportedLocalesOf;
-    replace(host.Intl as any, 'NumberFormat', NumberFormat);
+  return restoreAll([intl, ...methods]);
+}
 
-    const original = numberProto.toLocaleString as (this: unknown, locales?: unknown, options?: unknown) => string;
-    replace(numberProto, 'toLocaleString', function (this: number, locales?: unknown, options?: unknown) {
-      return leftToPage(locales, options, active) ? original.call(this, locales, with_(options, numbers)) : original.call(this, locales, options);
-    });
-  }
+export function installNumberIntl(host: Host, numbers: Inject, active: readonly string[]): Restore {
+  const intl = patch(host.Intl, 'NumberFormat', (Native: typeof Intl.NumberFormat) =>
+    sameShape(
+      Native,
+      (locales, options) => new Native(locales as any, (leftToPage(locales, options, active) ? with_(options, numbers) : options) as any)
+    )
+  );
 
-  return () => {
-    for (const [target, key, value] of originals.reverse()) target[key] = value;
-  };
+  return restoreAll([intl, patch(host.Number.prototype, 'toLocaleString', toLocale(numbers, active))]);
+}
+
+/** Both, as the page needs them; nothing for a part the forum leaves Gregorian or Latin. */
+export function installIntl(host: Host, dates: Inject, numbers: Inject, active: readonly string[]): Restore {
+  return restoreAll([
+    dates.calendar || dates.numberingSystem ? installDateIntl(host, dates, active) : null,
+    numbers.numberingSystem ? installNumberIntl(host, numbers, active) : null,
+  ]);
 }

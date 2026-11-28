@@ -1,4 +1,6 @@
 import type { Digitize } from './digits';
+import { patch } from './patch';
+import type { Restore } from './patch';
 
 /**
  * Native digits for every number the interface prints, decided by TYPE, not by reading the page.
@@ -21,23 +23,22 @@ export type VnodeFactory = ((tag: unknown, key: unknown, attrs: unknown, childre
 
 export const DATE_TYPES: Record<string, true> = { date: true, 'datetime-local': true };
 
-export function installNormalize(V: VnodeFactory, digitize: Digitize | null, dateInput: ((vnode: any) => any) | null): () => void {
-  const original = V.normalize;
+export function installNormalize(V: VnodeFactory | undefined, digitize: Digitize | null, dateInput: ((vnode: any) => any) | null): Restore | null {
+  return patch(
+    V,
+    'normalize',
+    (original: (node: unknown) => any) =>
+      function (node: unknown) {
+        if (digitize && typeof node === 'number') return (V as VnodeFactory)('#', undefined, undefined, digitize(String(node)), undefined, undefined);
 
-  V.normalize = function (node: unknown) {
-    if (digitize && typeof node === 'number') return V('#', undefined, undefined, digitize(String(node)), undefined, undefined);
+        if (dateInput && node !== null && typeof node === 'object') {
+          const vnode = node as { tag?: unknown; attrs?: Record<string, unknown> };
+          if (vnode.tag === 'input' && vnode.attrs && DATE_TYPES[vnode.attrs.type as string] && vnode.attrs['data-astrolabe'] === undefined) {
+            return dateInput(vnode);
+          }
+        }
 
-    if (dateInput && node !== null && typeof node === 'object') {
-      const vnode = node as { tag?: unknown; attrs?: Record<string, unknown> };
-      if (vnode.tag === 'input' && vnode.attrs && DATE_TYPES[vnode.attrs.type as string] && vnode.attrs['data-astrolabe'] === undefined) {
-        return dateInput(vnode);
+        return original(node);
       }
-    }
-
-    return original(node);
-  };
-
-  return () => {
-    V.normalize = original;
-  };
+  );
 }

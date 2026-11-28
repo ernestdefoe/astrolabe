@@ -3,6 +3,7 @@ import type Mithril from 'mithril';
 import extractText from 'flarum/common/utils/extractText';
 import app from 'flarum/common/app';
 import { active, mainTag } from '../system';
+import PickerDialog from './PickerDialog';
 
 export interface DateFieldAttrs {
   type: 'date' | 'datetime-local';
@@ -24,8 +25,6 @@ export function parseDay(value: unknown): Date | null {
 }
 
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-import PickerDialog from './PickerDialog';
 
 /**
  * What sits beside a date input that Astrolabe took over (normalize.ts): a button showing the date

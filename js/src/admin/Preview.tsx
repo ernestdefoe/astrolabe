@@ -3,14 +3,18 @@ import Component from 'flarum/common/Component';
 import { usable, localeTag, baseLocale } from '../common/calendarSystem';
 import type { CalendarSystem } from '../common/calendarSystem';
 
+export interface PreviewAttrs {
+  /** The value chosen in a setting above, saved or not. */
+  value: (key: string) => unknown;
+}
+
 /**
  * Today, a relative time and a count in the calendar and numerals chosen ABOVE (before saving), and
  * a warning when this browser can't show them and will quietly use Gregorian or Latin digits.
  */
-export default class Preview extends Component {
+export default class Preview extends Component<PreviewAttrs> {
   view() {
-    const setting = (key: string) => app.data.settings['ernestdefoe-astrolabe.' + key];
-    const wanted = { calendar: setting('calendar'), numerals: setting('numerals') } as Partial<CalendarSystem>;
+    const wanted = { calendar: this.attrs.value('calendar'), numerals: this.attrs.value('numerals') } as Partial<CalendarSystem>;
     const lang = baseLocale(app.translator.getLocale());
     const shown = usable(lang, wanted);
     const tag = localeTag(lang, shown);

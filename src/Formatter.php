@@ -9,7 +9,9 @@ use Flarum\Locale\TranslatorInterface;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use IntlDateFormatter;
+use IntlException;
 use NumberFormatter;
+use ValueError;
 
 /**
  * Dates and numbers formatted on the SERVER in the forum's calendar and numerals: for text other
@@ -35,6 +37,8 @@ class Formatter
      */
     public function systemFor(?User $reader = null): array
     {
+        // The defaults are registered in extend.php; `??` only catches a stored value Systems
+        // refuses (one written straight into the database), never a missing one.
         $calendar = Systems::calendar($this->settings->get('ernestdefoe-astrolabe.calendar')) ?? 'gregory';
         $numerals = Systems::numerals($this->settings->get('ernestdefoe-astrolabe.numerals')) ?? 'latn';
 
@@ -49,26 +53,35 @@ class Formatter
     /**
      * A date (and optionally its time) in words, e.g. "۷ آذر ۱۴۰۵" or "7 Azar 1405".
      *
+     * The defaults are IntlDateFormatter::LONG (1) and ::NONE (-1) written as numbers: naming the
+     * constants would be a fatal error on a server without the intl extension.
+     *
      * @param int $dateStyle an IntlDateFormatter style (FULL, LONG, MEDIUM, SHORT)
      * @param int $timeStyle an IntlDateFormatter style, NONE for the date alone
      */
     public function date(DateTimeInterface $date, ?User $reader = null, int $dateStyle = 1, int $timeStyle = -1): string
     {
+        $gregorian = $timeStyle === -1 ? $date->format('j F Y') : $date->format('j F Y, H:i');
         if (! class_exists(IntlDateFormatter::class)) {
-            return $timeStyle === -1 ? $date->format('j F Y') : $date->format('j F Y, H:i');
+            return $gregorian;
         }
 
         $system = $this->systemFor($reader);
-        $formatter = new IntlDateFormatter(
-            $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
-            $dateStyle,
-            $timeStyle,
-            $date->getTimezone(),
-            $system['calendar'] === 'gregory' ? IntlDateFormatter::GREGORIAN : IntlDateFormatter::TRADITIONAL,
-        );
+        try {
+            $formatter = new IntlDateFormatter(
+                $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
+                $dateStyle,
+                $timeStyle,
+                $date->getTimezone(),
+                $system['calendar'] === 'gregory' ? IntlDateFormatter::GREGORIAN : IntlDateFormatter::TRADITIONAL,
+            );
+        } catch (ValueError|IntlException) {
+            // ICU refuses some forum languages (e.g. "kmr"): the date still goes out, in Gregorian.
+            return $gregorian;
+        }
         $formatted = $formatter->format($date);
 
-        return is_string($formatted) ? $formatted : $date->format('Y-m-d');
+        return is_string($formatted) ? $formatted : $gregorian;
     }
 
     /** A number in the reader's numerals, grouped as the forum's language groups it. */
@@ -78,7 +91,12 @@ class Formatter
             return (string) $number;
         }
 
-        $formatter = new NumberFormatter($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
+        try {
+            $formatter = new NumberFormatter($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
+        } catch (ValueError|IntlException) {
+            // ICU refuses some forum languages (e.g. "kmr"): the number still goes out, in Western digits.
+            return (string) $number;
+        }
         $formatted = $formatter->format($number);
 
         return is_string($formatted) ? $formatted : (string) $number;

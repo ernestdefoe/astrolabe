@@ -3,8 +3,8 @@ import { number } from './install';
 import DateField from './components/DateField';
 
 /**
- * What other extensions can use (window.flarum.reg: `ext:ernestdefoe/astrolabe/common/api`, or
- * `app.astrolabe` once the page is up). Most need nothing: dates, relative times, counts and date
+ * What other extensions can use: `import api from 'ext:ernestdefoe/astrolabe/common/api'` (or
+ * `flarum.reg.get('ernestdefoe-astrolabe', 'common/api')`). Most need nothing: dates, relative times, counts and date
  * inputs are already covered. These are for code that builds its own strings.
  */
 export default {

@@ -12,7 +12,7 @@ m.trust = require('mithril/render/trust');
 const text = (vnode: any) => vnode.children ?? vnode.text;
 
 test('numbers the code prints get the digits; text, trusted HTML and attributes never do', () => {
-  const uninstall = installNormalize(Vnode, digitizer('arabext'), null);
+  const uninstall = installNormalize(Vnode, digitizer('arabext'), null)!;
   try {
     const tree = m('div', [
       m('span.count', 12),
@@ -42,7 +42,7 @@ test('date inputs go to the picker unless they opt out', () => {
   const uninstall = installNormalize(Vnode, null, (vnode) => {
     seen.push(vnode.attrs.type);
     return Vnode('[', undefined, undefined, [], undefined, undefined);
-  });
+  })!;
   try {
     m('form', [
       m('input', { type: 'date' }),
@@ -56,4 +56,9 @@ test('date inputs go to the picker unless they opt out', () => {
   } finally {
     uninstall();
   }
+});
+
+test('a Mithril without normalize is left alone (nothing installed, nothing thrown)', () => {
+  assert.equal(installNormalize(undefined, digitizer('arabext'), null), null);
+  assert.equal(installNormalize({} as any, digitizer('arabext'), null), null);
 });

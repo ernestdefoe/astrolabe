@@ -6,6 +6,7 @@ namespace ErnestDefoe\Astrolabe\Tests\integration;
 
 use Carbon\Carbon;
 use ErnestDefoe\Astrolabe\Formatter;
+use Flarum\Locale\TranslatorInterface;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
@@ -51,5 +52,16 @@ class FormatterTest extends TestCase
 
         $this->assertSame(['calendar' => 'gregory', 'numerals' => 'latn'], $formatter->systemFor($member));
         $this->assertStringContainsString('2026', $formatter->date(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC'), $member));
+    }
+
+    #[Test]
+    public function a_language_icu_refuses_still_gets_a_gregorian_date(): void
+    {
+        $formatter = $this->formatter();
+        // ICU throws a ValueError for "kmr@calendar=…" (Kurmanji): the date must still go out.
+        $this->app()->getContainer()->make(TranslatorInterface::class)->setLocale('kmr');
+
+        $this->assertSame('28 November 2026', $formatter->date(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC')));
+        $this->assertSame('123456', $formatter->number(123456));
     }
 }
