@@ -15,7 +15,7 @@ Forum attributes `ernestdefoe-astrolabe.calendar|numerals|secondCalendar|memberC
 
 ## Tests
 - JS: `cd js && npm test` (node --test, strip-types; tests/*.test.mts; resolve.mjs adds `.ts`).
-- PHP: MySQL, confirmed: `DB_DRIVER=mysql DB_HOST=127.0.0.1 DB_DATABASE=astrolabe_test DB_USERNAME=root DB_PASSWORD= DB_PREFIX=ast_ composer test:setup` then `composer test` with the same env.
+- PHP: MySQL, confirmed: `DB_DRIVER=mysql DB_HOST=127.0.0.1 DB_DATABASE=astrolabe_test DB_USERNAME=root DB_PREFIX=ast_ (empty password) composer test:setup` then `composer test` with the same env.
 - Local forum: https://astrolabedev.test (~/Herd/astrolabedev, prefix as_, admin creds ~/Herd/astrolabedev-admin.txt, API key ~/Herd/astrolabedev-apikey.txt). Path repos for astrolabe, garage, dossier, giveaways, syllabus, calendar.
 
 ## Traps

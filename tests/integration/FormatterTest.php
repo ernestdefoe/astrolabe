@@ -49,7 +49,7 @@ class FormatterTest extends TestCase
         $member->setPreference('astrolabeCalendar', 'gregory');
         $member->setPreference('astrolabeNumerals', 'latn');
 
-        $this->assertSame(['calendar' => 'gregory', 'numerals' => 'latn'], $formatter->system($member));
+        $this->assertSame(['calendar' => 'gregory', 'numerals' => 'latn'], $formatter->systemFor($member));
         $this->assertStringContainsString('2026', $formatter->date(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC'), $member));
     }
 }

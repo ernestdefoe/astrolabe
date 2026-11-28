@@ -32,6 +32,6 @@ class FormatterChoiceOffTest extends TestCase
         $member = User::query()->findOrFail(2);
         $member->setPreference('astrolabeCalendar', 'gregory');
 
-        $this->assertSame(['calendar' => 'persian', 'numerals' => 'arabext'], $formatter->system($member));
+        $this->assertSame(['calendar' => 'persian', 'numerals' => 'arabext'], $formatter->systemFor($member));
     }
 }

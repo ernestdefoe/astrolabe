@@ -33,7 +33,7 @@ class Formatter
      *
      * @return array{calendar: string, numerals: string}
      */
-    public function system(?User $reader = null): array
+    public function systemFor(?User $reader = null): array
     {
         $calendar = Systems::calendar($this->settings->get('ernestdefoe-astrolabe.calendar')) ?? 'gregory';
         $numerals = Systems::numerals($this->settings->get('ernestdefoe-astrolabe.numerals')) ?? 'latn';
@@ -58,7 +58,7 @@ class Formatter
             return $timeStyle === -1 ? $date->format('j F Y') : $date->format('j F Y, H:i');
         }
 
-        $system = $this->system($reader);
+        $system = $this->systemFor($reader);
         $formatter = new IntlDateFormatter(
             $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
             $dateStyle,
@@ -78,7 +78,7 @@ class Formatter
             return (string) $number;
         }
 
-        $formatter = new NumberFormatter($this->locale().'@numbers='.$this->system($reader)['numerals'], NumberFormatter::DECIMAL);
+        $formatter = new NumberFormatter($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
         $formatted = $formatter->format($number);
 
         return is_string($formatted) ? $formatted : (string) $number;

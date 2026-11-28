@@ -36,7 +36,7 @@ php flarum cache:clear
 
 - Astrolabe doesn't make the page right-to-left. Use an RTL extension for that; the date picker follows the page's direction.
 - If [Jalali Calendar](https://github.com/mabioca/jalali-calendar) is also enabled, the admin page says so. Astrolabe covers what it does, so don't run both.
-- Dates written by the server (for example in emails) are only converted by extensions that use Astrolabe's `Formatter`.
+- Dates written by the server (for example in emails) are only converted by extensions that use Astrolabe's `Formatter`, which needs PHP's intl extension (without it, it writes Gregorian dates with Western digits).
 
 ## For extension developers
 
