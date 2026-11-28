@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace ErnestDefoe\Astrolabe;
 
 use DateTimeInterface;
+use Error;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use IntlDateFormatter;
 use IntlException;
 use NumberFormatter;
-use ValueError;
+
 
 /**
  * Dates and numbers formatted on the SERVER in the forum's calendar and numerals: for text other
@@ -67,24 +68,20 @@ class Formatter
         }
 
         $system = $this->systemFor($reader);
-        // ICU refuses some forum languages (e.g. "kmr"): PHP 8.4+ throws, 8.3 returns null from
-        // create() (the constructor would leave an unusable object). Either way the date still goes
-        // out, in Gregorian.
+        // ICU refuses some forum languages (e.g. "kmr"). PHP 8.4+ throws a ValueError (an Error) when the formatter is made;
+        // PHP 8.3 hands back an unconstructed formatter whose format() then throws Error. Either way
+        // the date still goes out, in Gregorian.
         try {
-            $formatter = IntlDateFormatter::create(
+            $formatted = IntlDateFormatter::create(
                 $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
                 $dateStyle,
                 $timeStyle,
                 $date->getTimezone(),
                 $system['calendar'] === 'gregory' ? IntlDateFormatter::GREGORIAN : IntlDateFormatter::TRADITIONAL,
-            );
-        } catch (ValueError|IntlException) {
-            $formatter = null;
+            )?->format($date);
+        } catch (IntlException|Error) {
+            $formatted = null;
         }
-        if ($formatter === null) {
-            return $gregorian;
-        }
-        $formatted = $formatter->format($date);
 
         return is_string($formatted) ? $formatted : $gregorian;
     }
@@ -96,16 +93,12 @@ class Formatter
             return (string) $number;
         }
 
-        // As in date(): a refused language throws (PHP 8.4+) or gives null (8.3); Western digits then.
+        // As in date(): a refused language throws (PHP 8.4+) or fails in format() (8.3).
         try {
-            $formatter = NumberFormatter::create($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL);
-        } catch (ValueError|IntlException) {
-            $formatter = null;
+            $formatted = NumberFormatter::create($this->locale().'@numbers='.$this->systemFor($reader)['numerals'], NumberFormatter::DECIMAL)?->format($number);
+        } catch (IntlException|Error) {
+            $formatted = null;
         }
-        if ($formatter === null) {
-            return (string) $number;
-        }
-        $formatted = $formatter->format($number);
 
         return is_string($formatted) ? $formatted : (string) $number;
     }
