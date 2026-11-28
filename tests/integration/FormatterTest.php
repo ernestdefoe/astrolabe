@@ -62,6 +62,8 @@ class FormatterTest extends TestCase
         $this->app()->getContainer()->make(TranslatorInterface::class)->setLocale('kmr');
 
         $this->assertSame('28 November 2026', $formatter->date(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC')));
-        $this->assertSame('123456', $formatter->number(123456));
+        // Numbers: newer PHP refuses the language too (Western digits); PHP 8.3's ICU accepts it for
+        // numbers (Persian digits). Either is right; what matters is that nothing throws.
+        $this->assertMatchesRegularExpression('/^(123456|۱۲۳۴۵۶|۱۲۳٬۴۵۶)$/u', $formatter->number(123456));
     }
 }
