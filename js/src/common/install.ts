@@ -9,13 +9,23 @@ import { installIntl, installNormalize } from './hooks';
 import { activeLocales } from './intlRule';
 
 import type { VnodeFactory } from './hooks';
-import { resolveActive } from './system';
+import { resolveActive, mainTag } from './system';
+import { digitizeParts } from './translations';
+import extractText from 'flarum/common/utils/extractText';
 import DateField from './components/DateField';
 
 let digits: Digitize | null = null;
 
 /** A number in this page's numerals ("۱۲"), for code that builds its own strings from numbers. */
 export const number = (n: number | string): string => (digits ? digits(String(n)) : String(n));
+
+/**
+ * A number formatted the way the page's language writes it, in the page's digits ("۴٫۵", "۱۲٬۵۰۰"),
+ * or null when the page uses Western digits: the caller then keeps its own formatting, so nothing
+ * changes on a forum that didn't ask for other digits.
+ */
+export const format = (value: number, options?: Intl.NumberFormatOptions): string | null =>
+  digits ? new Intl.NumberFormat(mainTag(), options).format(value) : null;
 
 /**
  * Wires the forum's calendar and numerals into the page, once, after the forum and the signed-in
@@ -45,6 +55,24 @@ export default function install() {
     );
 
     installNormalize((m as any).vnode as VnodeFactory, digits, calendar ? takeOverDateInput : null);
+
+    if (digits) numbersInTranslations(digits);
+  });
+}
+
+/**
+ * Number parameters of every translation in the page's digits, also where the text is extracted
+ * (`extractText(t('units.minutes', { count }))`): see translations.ts. The translator extracts by
+ * formatting rich parts and joining them, so asking for the parts and joining them here is the same.
+ */
+function numbersInTranslations(digitize: Digitize) {
+  override(app.translator as any, 'trans', function (original: (...args: unknown[]) => unknown, ...args: unknown[]) {
+    const [id, parameters, extract] = args;
+    if (!extract) return digitizeParts(original(id, parameters), digitize);
+
+    const parts = original(id, parameters, false);
+
+    return Array.isArray(parts) ? extractText(digitizeParts(parts, digitize) as any[]) : parts;
   });
 }
 

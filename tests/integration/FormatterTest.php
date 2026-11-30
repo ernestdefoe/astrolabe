@@ -66,4 +66,14 @@ class FormatterTest extends TestCase
         // numbers (Persian digits). Either is right; what matters is that nothing throws.
         $this->assertMatchesRegularExpression('/^(123456|۱۲۳۴۵۶|۱۲۳٬۴۵۶)$/u', $formatter->number(123456));
     }
+
+    #[Test]
+    public function the_year_is_named_in_the_forums_calendar(): void
+    {
+        $formatter = $this->formatter();
+
+        // 28 November 2026 is in 1405; 15 January 2026 is still 1404 (the Persian year starts in March).
+        $this->assertSame('۱۴۰۵', $formatter->year(Carbon::create(2026, 11, 28, 12, 0, 0, 'UTC')));
+        $this->assertSame('۱۴۰۴', $formatter->year(Carbon::create(2026, 1, 15, 12, 0, 0, 'UTC')));
+    }
 }

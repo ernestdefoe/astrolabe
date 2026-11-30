@@ -1,5 +1,5 @@
 import { active, mainTag } from './system';
-import { number } from './install';
+import { number, format } from './install';
 import DateField from './components/DateField';
 
 /**
@@ -12,8 +12,14 @@ export default {
   active,
   /** The Intl locale tag for this page's calendar and numerals. */
   tag: mainTag,
-  /** A number (or a string of digits) in this page's numerals. */
+  /** A number (or a string of digits) in this page's numerals: digits only, separators untouched. */
   number,
+  /**
+   * A number the way the page's language writes it, in its digits (decimal and group separators
+   * included), or null on a page with Western digits, where the caller keeps its own formatting:
+   * `api.format(4.5, { maximumFractionDigits: 1 }) ?? (4.5).toFixed(1)`. Since 1.1.0.
+   */
+  format,
   /** The calendar-aware date field, for a custom form: `m(DateField, { type: 'date' })` beside a hidden input. */
   DateField,
 };

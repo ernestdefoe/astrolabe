@@ -86,6 +86,36 @@ class Formatter
         return is_string($formatted) ? $formatted : $gregorian;
     }
 
+    /**
+     * The year of `$date` in the reader's calendar and numerals ("۱۴۰۵", "5787", "R8"), e.g. for
+     * "Member since {year}". Since 1.1.0.
+     */
+    public function year(DateTimeInterface $date, ?User $reader = null): string
+    {
+        $gregorian = $date->format('Y');
+        if (! class_exists(IntlDateFormatter::class)) {
+            return $gregorian;
+        }
+
+        $system = $this->systemFor($reader);
+        // As in date(): a refused language throws (PHP 8.4+) or fails in format() (8.3). Japanese
+        // years restart with each era, so the era goes with it.
+        try {
+            $formatted = IntlDateFormatter::create(
+                $this->locale().'@calendar='.$system['calendar'].';numbers='.$system['numerals'],
+                IntlDateFormatter::NONE,
+                IntlDateFormatter::NONE,
+                $date->getTimezone(),
+                $system['calendar'] === 'gregory' ? IntlDateFormatter::GREGORIAN : IntlDateFormatter::TRADITIONAL,
+                $system['calendar'] === 'japanese' ? 'Gy' : 'y',
+            )?->format($date);
+        } catch (IntlException|Error) {
+            $formatted = null;
+        }
+
+        return is_string($formatted) && $formatted !== '' ? $formatted : $gregorian;
+    }
+
     /** A number in the reader's numerals, grouped as the forum's language groups it. */
     public function number(int|float $number, ?User $reader = null): string
     {

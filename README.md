@@ -48,13 +48,15 @@ php flarum cache:clear
 
 ## For extension developers
 
-Most extensions need nothing. Dates from `humanTime`, `fullTime`, dayjs and `Intl`/`toLocale*String`, numbers printed as numbers, ICU plurals, and `<input type="date">` / `datetime-local` are already covered. Some code needs a hand:
+Most extensions need nothing. Dates from `humanTime`, `fullTime`, dayjs and `Intl`/`toLocale*String`, numbers printed as numbers, numbers passed to translations (also through `extractText`), ICU plurals, and `<input type="date">` / `datetime-local` are already covered. Some code needs a hand:
 
-- **A number you turn into text yourself** (`count + ' items'`, `abbreviateNumber`): use `number()` from `ext:ernestdefoe/astrolabe/common/api`.
+- **A number you turn into text yourself** (`count + ' items'`, `"3:05"`, `abbreviateNumber`): `number()` from `ext:ernestdefoe/astrolabe/common/api` swaps the digits and leaves separators alone.
+- **A decimal or a grouped number** (`rating.toFixed(1)`): `format(value, options)` writes it the way the page's language does, decimal mark included (`۴٫۵`), and returns `null` on a page with Western digits so you keep your own: `api.format(4.5, { maximumFractionDigits: 1 }) ?? (4.5).toFixed(1)` (1.1+).
+- **Optional Astrolabe:** look it up when you show a number, not at load: `flarum.reg.checkModule('ernestdefoe-astrolabe', 'common/api')` is `false` without it (no warning), and add `ernestdefoe/astrolabe` to `optional-dependencies`.
 - **A date input that must stay native:** add `data-astrolabe="native"`.
 - **A dayjs label that must stay Gregorian:** `dayjs(x).formatGregorian('LL')`.
 - **Formatters that are never touched:** machine formats (`format()`, `YYYY-MM-DD`, `HH:mm`), a hard-coded other locale (`'en-CA'`), an explicit `-u-ca-`/`-u-nu-`, and `formatToParts()`.
-- **Server side:** resolve `ErnestDefoe\Astrolabe\Formatter` (behind `Extend\Conditional`) and call `date()` / `number()`.
+- **Server side:** inject `ErnestDefoe\Astrolabe\Formatter` in a class you bind only inside `Extend\Conditional` and call `date()`, `number()` or `year()` (1.1+, e.g. "Member since").
 - **Reading the choice:** the forum attributes `ernestdefoe-astrolabe.calendar`, `ernestdefoe-astrolabe.numerals`, `ernestdefoe-astrolabe.secondCalendar` and `ernestdefoe-astrolabe.memberChoice`, and the member preferences `astrolabeCalendar` / `astrolabeNumerals` (null = the forum's).
 
 ## Links
