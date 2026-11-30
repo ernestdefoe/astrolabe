@@ -13,7 +13,6 @@ use IntlDateFormatter;
 use IntlException;
 use NumberFormatter;
 
-
 /**
  * Dates and numbers formatted on the SERVER in the forum's calendar and numerals: for text other
  * extensions write into posts or emails, which the browser-side hooks never see. Resolve it from the
@@ -68,6 +67,7 @@ class Formatter
         }
 
         $system = $this->systemFor($reader);
+
         // ICU refuses some forum languages (e.g. "kmr"). PHP 8.4+ throws a ValueError (an Error) when the formatter is made;
         // PHP 8.3 hands back an unconstructed formatter whose format() then throws Error. Either way
         // the date still goes out, in Gregorian.
@@ -98,6 +98,7 @@ class Formatter
         }
 
         $system = $this->systemFor($reader);
+
         // As in date(): a refused language throws (PHP 8.4+) or fails in format() (8.3). Japanese
         // years restart with each era, so the era goes with it.
         try {
