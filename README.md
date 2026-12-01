@@ -1,5 +1,7 @@
 # Astrolabe
 
+[![Floxum code review](https://floxum.com/extension/ernestdefoe/astrolabe/badge/review)](https://floxum.com/extension/ernestdefoe/astrolabe#code-review)
+
 Show your whole Flarum forum in another calendar and in native digits.
 
 ![The discussion list in the Persian calendar with Persian digits](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/index.png)
