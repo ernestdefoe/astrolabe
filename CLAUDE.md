@@ -7,6 +7,7 @@ The whole forum in another calendar (Intl `-u-ca-`) and native numerals (`-u-nu-
 - `dayjsPlugin.ts` + `formats.ts`: label formats get the calendar's Y/M/D as bracketed literals, then digits; machine formats (empty, ISO-shaped numeric with `-`/`:`) untouched. `formatGregorian()` escape hatch.
 - `hooks.ts` (ALL replacements of things we don't own, via one guarded `patch()`) + `intlRule.ts`: wraps Intl.DateTimeFormat/NumberFormat + Date/Number toLocale*; injects ONLY when locale is undefined/[]/the forum's exact locale and no calendar/numberingSystem was given. `formatToParts` stays plain (logic code reads parts).
 - `hooks.ts` installNormalize: wraps `m.vnode.normalize`: JS numbers → native digits (strings, m.trust, attrs never); date/datetime-local inputs → DateField (hidden original + picker that writes it and dispatches input+change). Benchmarked +0.03 ms per 20-discussion index redraw at 4× CPU (CC gate was <0.5 ms).
+- `domSeams.ts`: what no shared door reaches. `ol` markers via `html[data-astrolabe-numerals]` + a `:where()` rule in forum.less (zero specificity: any styled or `type`d list wins; unknown counter style = decimal); FoF PhotoSwipe's `.pswp__counter` via a MutationObserver on <body>'s own children (PhotoSwipe appends `.pswp` there), one subtree observer per open lightbox.
 - `seams.ts`: core's reply count (abbreviateNumber builds a string).
 - PickerDialog is inline, not a chunk: chunk runtime > the dialog (6.0 KB gz inline vs 6.3 + 1.6 split).
 

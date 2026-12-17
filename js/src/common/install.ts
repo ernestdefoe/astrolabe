@@ -13,6 +13,7 @@ import { resolveActive, mainTag } from './system';
 import { digitizeParts } from './translations';
 import extractText from 'flarum/common/utils/extractText';
 import DateField from './components/DateField';
+import { listMarkers, photoSwipeCounter } from './domSeams';
 
 let digits: Digitize | null = null;
 
@@ -56,7 +57,11 @@ export default function install() {
 
     installNormalize((m as any).vnode as VnodeFactory, digits, calendar ? takeOverDateInput : null);
 
-    if (digits) numbersInTranslations(digits);
+    if (digits) {
+      numbersInTranslations(digits);
+      listMarkers(document.documentElement, main.numerals);
+      photoSwipeCounter(document.body, digits);
+    }
   });
 }
 

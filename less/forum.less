@@ -127,3 +127,19 @@ input[data-astrolabe='proxied'] {
   background: var(--control-bg);
   color: var(--control-color);
 }
+
+// Ordered-list markers in the forum's numerals (domSeams.ts sets the attribute). Inside :where(), so
+// the rule weighs no more than the browser's own `ol` style: a list a theme or extension styles, or
+// one with a `type` ("a", "i"), keeps its markers. A browser without the counter style keeps decimal.
+:where(html[data-astrolabe-numerals='arabext'] ol:not([type])) {
+  list-style-type: persian;
+}
+:where(html[data-astrolabe-numerals='arab'] ol:not([type])) {
+  list-style-type: arabic-indic;
+}
+:where(html[data-astrolabe-numerals='beng'] ol:not([type])) {
+  list-style-type: bengali;
+}
+:where(html[data-astrolabe-numerals='deva'] ol:not([type])) {
+  list-style-type: devanagari;
+}

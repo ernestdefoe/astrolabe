@@ -19,6 +19,7 @@ Pick a calendar and a set of digits in the admin, and every date on the forum fo
 - **Date pickers in your calendar.** A browser's own date picker only knows the Gregorian calendar. Astrolabe replaces every date and date-and-time field on the forum with a month grid in the chosen calendar, with keyboard support (arrows, Page Up/Down by month, Home/End, Enter, Escape) and screen-reader labels. The value it saves is the same Gregorian date the field always saved.
 ![The date picker in another extension's form](https://raw.githubusercontent.com/ernestdefoe/astrolabe/1.0.0/screenshots/picker.png)
 
+- **Lists and photo viewers too.** Numbered lists in posts (Scribe's included) get their markers in the chosen digits, and so does the image counter in FoF PhotoSwipe's viewer ("۲ / ۵"). A list a theme or extension styles itself, or one set to letters or Roman numerals, keeps its look.
 - **A second calendar.** Optionally shows the date in a second calendar in every date's tooltip, e.g. "۷ آذر ۱۴۰۵ (November 28, 2026)".
 - **Members choose their own.** When allowed, each member can pick their own calendar and digits under Settings, "Dates and numbers", or keep the forum's.
 - **Quiet fallback.** If a visitor's browser can't show the calendar or digits, they see Gregorian dates or Western digits instead, never a mix.
