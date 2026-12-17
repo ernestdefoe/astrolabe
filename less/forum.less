@@ -143,3 +143,18 @@ input[data-astrolabe='proxied'] {
 :where(html[data-astrolabe-numerals='deva'] ol:not([type])) {
   list-style-type: devanagari;
 }
+// flarum/bbcode owns the LIST template whenever it is enabled, and it renders every ordered list as
+// <ol style="list-style-type:decimal"> (Scribe's lists too): that inline style beats the rule above.
+// Only that exact plain-decimal style is overridden; a list the author gave another type keeps it.
+:where(html[data-astrolabe-numerals='arabext'] ol[style='list-style-type:decimal']) {
+  list-style-type: persian !important;
+}
+:where(html[data-astrolabe-numerals='arab'] ol[style='list-style-type:decimal']) {
+  list-style-type: arabic-indic !important;
+}
+:where(html[data-astrolabe-numerals='beng'] ol[style='list-style-type:decimal']) {
+  list-style-type: bengali !important;
+}
+:where(html[data-astrolabe-numerals='deva'] ol[style='list-style-type:decimal']) {
+  list-style-type: devanagari !important;
+}
